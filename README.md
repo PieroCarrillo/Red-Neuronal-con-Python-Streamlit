@@ -1,38 +1,50 @@
-# Red Neuronal con Python + Streamlit
+# Clasificación de diabetes con Python y Streamlit
 
-Proyecto de la **Opción 2** de la práctica de Redes Neuronales Artificiales. Este repositorio queda preparado para ejecutar una app de Streamlit que predice riesgo de diabetes usando una RNA y compara el enfoque con Gradient Boosted Trees.
+**Aprendizaje automático · scikit-learn · pandas · Streamlit**
 
-## Contenido del repositorio
+¿Qué cambia al clasificar los mismos registros con una red neuronal y un conjunto de árboles de decisión? Este proyecto académico entrena ambos modelos con las mismas 16 variables y compara sus resultados sobre una partición común de prueba.
 
-- `app.py`: aplicación Streamlit lista para desplegar.
-- `01_entrenamiento.ipynb`: notebook de entrenamiento y comparación de modelos.
-- `diabetes_data_es_GOLD.csv`: dataset para que la app pueda entrenar y ejecutarse en Streamlit Cloud.
-- `requirements.txt`: dependencias necesarias.
-- `URL_Streamlit.txt`: espacio para pegar la URL pública luego del deploy.
-- `resultados/`: tablas CSV con métricas, correlación, importancia de variables y desafíos.
-- `README_INSTRUCCIONES.txt`: pasos de ejecución y publicación.
+[Aplicación](app.py) · [Notebook de entrenamiento](01_entrenamiento.ipynb) · [Métricas del experimento](resultados/tabla_comparativa_modelos.csv)
 
-## Resultados base del informe original
+> [!NOTE]
+> Los resultados describen un ejercicio de clasificación en un conjunto de datos concreto. La aplicación carece de validación clínica. Para explorar la interfaz, usa ejemplos ficticios.
 
-| Modelo | Accuracy | F1 | AUC |
-|---|---:|---:|---:|
-| RNA MLP [32,16] | 0.9423 | 0.9516 | 0.9953 |
-| Gradient Boosted Trees | 0.9904 | 0.9921 | 1.0000 |
+## Resultados del informe
 
-## Ejecutar localmente
+| Modelo | Exactitud | F1 | Área bajo la curva ROC |
+| --- | ---: | ---: | ---: |
+| Red neuronal multicapa (32, 16) | 94,23 % | 0,9516 | 0,9953 |
+| Gradient Boosted Trees | 99,04 % | 0,9921 | 1,0000 |
+
+En esta partición, los árboles obtuvieron **4,81 puntos porcentuales más de exactitud**. El resultado corresponde a una sola división de los datos. Para evaluar la estabilidad de esa diferencia haría falta repetir la comparación en otras particiones o en un conjunto independiente.
+
+## Cómo se realiza la comparación
+
+1. [`app.py`](app.py) carga `diabetes_data_es_GOLD.csv` y codifica la variable objetivo `TieneDiabetes`.
+2. Se reserva el 20 % de los registros para las pruebas con una división estratificada y semilla `42`.
+3. `StandardScaler` aprende la media y la desviación de cada variable del conjunto de entrenamiento. La misma transformación se aplica al conjunto de prueba.
+4. La red usa dos capas ocultas de 32 y 16 neuronas, activación ReLU y parada temprana. El segundo modelo combina 100 árboles con profundidad máxima de 5.
+5. La aplicación calcula la exactitud, F1 y el área bajo la curva ROC para cada modelo.
+
+## Ejecutar en local
+
+Desde la raíz del repositorio, crea un entorno virtual de Python.
 
 ```bash
-pip install -r requirements.txt
-streamlit run app.py
+python -m venv .venv
 ```
 
-## Publicar en Streamlit Cloud
+Actívalo con `source .venv/bin/activate` en macOS o Linux, o con `.\.venv\Scripts\Activate.ps1` en PowerShell. Instala las [dependencias](requirements.txt) y abre la aplicación.
 
-1. Entrar a Streamlit Cloud.
-2. Crear una nueva app.
-3. Seleccionar este repositorio.
-4. Elegir `app.py` como archivo principal.
-5. Presionar **Deploy**.
-6. Copiar la URL pública en `URL_Streamlit.txt` y en el informe.
+```bash
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+```
 
-> Nota: los archivos binarios grandes, capturas e informe PDF completo están en el ZIP generado fuera del repositorio. Este repositorio contiene la versión necesaria para ejecutar y desplegar la app.
+En la primera carga se entrenan los modelos. Streamlit reutiliza el resultado mediante `st.cache_resource` durante las interacciones siguientes.
+
+## Reproducir y publicar
+
+El [notebook](01_entrenamiento.ipynb) contiene el entrenamiento. La carpeta `resultados/` reúne las tablas de métricas, correlaciones e importancia de variables. Las capturas y el informe completo se distribuyeron aparte en la entrega académica.
+
+Para desplegar en Streamlit Community Cloud, crea una aplicación desde este repositorio, selecciona `app.py` como archivo principal y pulsa **Deploy**. El archivo `URL_Streamlit.txt` permite registrar el enlace generado. Consulta `README_INSTRUCCIONES.txt` para ver los pasos de la entrega.
